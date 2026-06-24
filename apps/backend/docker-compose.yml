@@ -1,0 +1,48 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: teamsync-postgres
+    environment:
+      POSTGRES_USER: teamsync_user
+      POSTGRES_PASSWORD: teamsync_password
+      POSTGRES_DB: teamsync
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U teamsync_user -d teamsync"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: teamsync-api
+    environment:
+      DATABASE_URL: postgresql://teamsync_user:teamsync_password@postgres:5432/teamsync
+      JWT_SECRET: your-super-secret-jwt-key-change-in-production
+      JWT_EXPIRATION: 15m
+      JWT_REFRESH_EXPIRATION: 7d
+      NODE_ENV: development
+      PORT: 3001
+      PRISMA_QUERY_ENGINE_TYPE: library
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    command: sh -c "npm install && npx prisma generate && npm run db:migrate && npm run db:seed && npm run dev"
+
+volumes:
+  postgres_data:
+    driver: local
+  node_modules:
+    driver: local

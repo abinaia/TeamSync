@@ -1,0 +1,45 @@
+# Root .gitignore for monorepo
+
+# Dependencies
+node_modules/
+*/node_modules/
+*.lock
+*.log
+
+# Build outputs
+dist/
+build/
+*/dist/
+*/build/
+
+# Environment
+.env
+.env.local
+.env.*.local
+**/.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+coverage/
+*/coverage/
+
+# Build artifacts
+.next/
+.expo/
+.expo-shared/
+
+# Secrets (always)
+**/aws-credentials.json
+**/*.pem
+**/*.key
+**/secret*.json
