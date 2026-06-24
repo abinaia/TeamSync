@@ -12,7 +12,9 @@ A **production-oriented** full-stack platform for managing projects and tasks, b
 
 ```bash
 # Terminal 1: Backend
-cd apps/backend
+cd apps/backend 
+docker compose up 
+ or else 
 npm install
 npm run db:migrate
 npm run db:seed
